@@ -4,21 +4,35 @@ using UnityEngine;
 public class Parallax : MonoBehaviour
 {
     [SerializeField] private Transform cam;
+
+    [Header("Parallax settings")]
     [Range(0f, 1f)]
     [SerializeField] private float factor = 0.5f;
 
-    private float startX;
-    private float camStartX;
+    [Range(0f, 1f)]
+    [SerializeField] private float verticalFactor = 0f;
+
+    private Vector3 startPosition;
+    private Vector3 camStartPosition;
 
     void Start()
     {
-        startX = transform.position.x;
-        camStartX = cam.position.x;
+        startPosition = transform.position;
+        camStartPosition = cam.position;
     }
 
     void LateUpdate()
     {
-        float x = startX + (cam.position.x - camStartX) * factor;
-        transform.position = new Vector3(x, transform.position.y, transform.position.z);
+        float x = startPosition.x +
+            (cam.position.x - camStartPosition.x) * factor;
+
+        float y = startPosition.y +
+            (cam.position.y - camStartPosition.y) * verticalFactor;
+
+        transform.position = new Vector3(
+            x,
+            y,
+            startPosition.z
+        );
     }
 }
