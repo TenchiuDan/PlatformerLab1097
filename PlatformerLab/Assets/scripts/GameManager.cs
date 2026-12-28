@@ -20,6 +20,37 @@ public class GameManager : MonoBehaviour
 
     private int score;
     private bool gameOver;
+    private bool died;
+    private bool checkpointActive;
+    // Only the next death retry may carry a checkpoint into a new scene instance.
+    private static string retryScene;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRetry() => retryScene = null;
+
+    public bool ActivateCheckpoint(Transform walker)
+    {
+        if (gameOver || checkpointActive || walker != player) return false;
+        checkpointActive = true;
+        return true;
+    }
+
+    public bool RestoreCheckpoint(Transform spawn)
+    {
+        if (!checkpointActive || !spawn) return false;
+        Vector3 p = spawn.position;
+        p.z = player.position.z;
+        player.position = p;
+        if (player.TryGetComponent(out Rigidbody2D body))
+        {
+            body.position = p;
+            body.linearVelocity = Vector2.zero;
+            body.angularVelocity = 0f;
+        }
+        var cameraFollow = FindAnyObjectByType<CameraFollow>();
+        if (cameraFollow) cameraFollow.SnapToPlayer();
+        return true;
+    }
 
     void Awake()
     {
@@ -29,6 +60,8 @@ public class GameManager : MonoBehaviour
             return;
         }
         Instance = this;
+        checkpointActive = retryScene != null && retryScene == gameObject.scene.path;
+        retryScene = null;
         Time.timeScale = 1f;   // a restart arrives here from a frozen game
     }
 
@@ -53,17 +86,21 @@ public class GameManager : MonoBehaviour
 
     public void PlayerDied()
     {
-        EndGame("Game over",loseClip);
+        if (gameOver) return;
+        died = true;
+        EndGame("Game over", loseClip);
     }
 
     public void LevelComplete()
     {
-        EndGame("Level complete!",winClip);
+        EndGame("Level complete!", winClip);
     }
 
     public void Restart()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        var scene = SceneManager.GetActiveScene();
+        retryScene = died && checkpointActive ? scene.path : null;
+        SceneManager.LoadScene(scene.name);
     }
 
     private void EndGame(string title, AudioClip clip)
@@ -81,3 +118,5 @@ public class GameManager : MonoBehaviour
         scoreText.text = $"Score: {score}";
     }
 }
+
+

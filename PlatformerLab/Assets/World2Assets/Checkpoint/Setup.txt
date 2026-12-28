@@ -1,0 +1,44 @@
+World2 checkpoint - one lamp per scene
+======================================
+Back up or commit the two original scripts. Exit Play mode.
+Copy the three .cs files into Assets/scripts, overwriting GameManager.cs
+and CameraFollow.cs in place. Keep their existing .meta files. Checkpoint.cs is new.
+Copy only Sprites into Assets/World2Assets/Checkpoint. OriginalSize contains
+optional 400 x 800 pixel enlargements for reference. Do not mix the sizes.
+
+Select the five Sprites PNGs. Set Sprite (2D and UI), Single, 18 pixels per unit,
+Full Rect, Point, Compression None. Use the same Bottom Center pivot on all five.
+Apply. Drag Lamp_000 into World2, name it Checkpoint, and line up the visible
+base with the floor (three transparent pixels below it). Use a visible sorting
+layer. Keep it separate from the camera, Tilemap and moving platforms.
+
+Add Checkpoint. Set the Box Collider 2D to Is Trigger. At scale 1, start at
+size (1.3, 3.2) with offset (0, 1.8). No Rigidbody2D needed on the lamp.
+Assign Off 000, Quarter 025, Half 050, Three Quarters 075, Full 100.
+Create an empty child RespawnPoint. Position it where the Walker's transform
+should appear on a safe platform next to the lamp. Match the Walker pivot height
+above the floor, leave room for its collider, stay above world Y -13.
+Drag this child into Respawn Point. No Animator is needed.
+
+Optional children
+- Confetti. Place a Particle System at the orb. Turn off Play On Awake and
+  Looping. Set Rate over Time to 0 and add a Burst at 0 with 25 particles.
+  Try lifetime 0.6-1.2, speed 3-6, size 0.08-0.16, gravity 0.8. For upward
+  spray use Cone, angle 30, radius 0.12, transform X rotation -90 degrees.
+  Use an unlit square particle material, random colors (green, yellow, cyan),
+  and a renderer sorting order above the lamp. Assign Confetti.
+- Message. Create a 3D TextMeshPro text child above the lamp (no Canvas).
+  Center align, turn off wrapping, try font size 4, width 6, white or yellow.
+  Set its Mesh Renderer sorting order above the lamp and assign Message.
+  Use a separate child because the script hides the label until activation.
+- Drag a short clip into Activation Sound to play via the existing AudioManager.
+
+Restart already calls GameManager.Restart. No UI, hazard or Walker changes needed.
+Enter Play mode and test these cases.
+1. Die before the lamp and click Restart. The entrance should be used.
+2. Walk through the lamp. The effect should play once. Walk back and check again.
+3. Die and click Restart twice across two deaths. Each time the camera and Walker
+   should start at the checkpoint with a full lamp and no celebration.
+4. Complete the level and click Restart. Expect the entrance and an unlit lamp.
+A scene reload resets score, pickups and enemies. The checkpoint only lasts for
+death retries in this play session. There is no save file.

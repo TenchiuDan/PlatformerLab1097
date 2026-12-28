@@ -91,6 +91,13 @@ public class CameraFollow : MonoBehaviour
         );
     }
 
+    public void SnapToPlayer()
+    {
+        velocityX = velocityY = 0f;
+        if (followY) goalY = Mathf.Clamp(target.position.y, minCameraY, maxCameraY);
+        transform.position = new Vector3(GoalX(), goalY, transform.position.z);
+    }
+
     float GoalX()
     {
         float halfWidth = cam.orthographicSize * cam.aspect;
